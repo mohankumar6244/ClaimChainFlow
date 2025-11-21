@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - Claims Optimizer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2><i class="bi bi-gear"></i> Admin Settings</h2>
+        <p class="text-muted">Configure the vendor scoring algorithm weights.</p>
+    </div>
+</div>
+
+{% if error %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i> {{ error }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% if success %}
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle"></i> {{ success }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-sliders"></i> Scoring Weights Configuration</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('admin') }}" id="weightsForm">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <strong>Important:</strong> All weights must sum to exactly 1.0 (100%)
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="cost_weight" class="form-label">
+                            <strong>Cost Weight</strong>
+                            <span class="text-muted">(Priority given to lower costs)</span>
+                        </label>
+                        <input type="number" step="0.01" min="0" max="1" class="form-control" 
+                               id="cost_weight" name="cost_weight" value="{{ weights.cost_weight }}" required>
+                        <div class="form-text">Current: {{ (weights.cost_weight * 100)|int }}%</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="time_weight" class="form-label">
+                            <strong>Time Weight</strong>
+                            <span class="text-muted">(Priority given to faster completion)</span>
+                        </label>
+                        <input type="number" step="0.01" min="0" max="1" class="form-control" 
+                               id="time_weight" name="time_weight" value="{{ weights.time_weight }}" required>
+                        <div class="form-text">Current: {{ (weights.time_weight * 100)|int }}%</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="rating_weight" class="form-label">
+                            <strong>Rating Weight</strong>
+                            <span class="text-muted">(Priority given to higher vendor ratings)</span>
+                        </label>
+                        <input type="number" step="0.01" min="0" max="1" class="form-control" 
+                               id="rating_weight" name="rating_weight" value="{{ weights.rating_weight }}" required>
+                        <div class="form-text">Current: {{ (weights.rating_weight * 100)|int }}%</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="parts_weight" class="form-label">
+                            <strong>Parts Availability Weight</strong>
+                            <span class="text-muted">(Priority given to vendors with parts in stock)</span>
+                        </label>
+                        <input type="number" step="0.01" min="0" max="1" class="form-control" 
+                               id="parts_weight" name="parts_weight" value="{{ weights.parts_weight }}" required>
+                        <div class="form-text">Current: {{ (weights.parts_weight * 100)|int }}%</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <strong>Total Weight:</strong> <span id="totalWeight" class="badge bg-info">{{ weights.cost_weight + weights.time_weight + weights.rating_weight + weights.parts_weight }}</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-save"></i> Save Weights
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" onclick="resetDefaults()">
+                            <i class="bi bi-arrow-counterclockwise"></i> Reset to Defaults
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card bg-light">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-question-circle"></i> How Scoring Works</h5>
+            </div>
+            <div class="card-body">
+                <h6>Score Formula:</h6>
+                <code class="d-block p-2 bg-white">
+                    Score = (1 - norm_cost) × cost_weight<br>
+                    &nbsp;&nbsp;+ (1 - norm_time) × time_weight<br>
+                    &nbsp;&nbsp;+ (rating/5) × rating_weight<br>
+                    &nbsp;&nbsp;+ parts_avail × parts_weight
+                </code>
+                
+                <hr>
+                
+                <h6 class="mt-3">Default Weights:</h6>
+                <ul>
+                    <li>Cost: 40%</li>
+                    <li>Time: 30%</li>
+                    <li>Rating: 20%</li>
+                    <li>Parts: 10%</li>
+                </ul>
+
+                <hr>
+
+                <h6 class="mt-3">Tips:</h6>
+                <ul class="small">
+                    <li>Increase cost_weight to prioritize budget-friendly vendors</li>
+                    <li>Increase time_weight for urgent claims</li>
+                    <li>Increase rating_weight for quality assurance</li>
+                    <li>Increase parts_weight to minimize delays</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateTotal() {
+    const cost = parseFloat(document.getElementById('cost_weight').value) || 0;
+    const time = parseFloat(document.getElementById('time_weight').value) || 0;
+    const rating = parseFloat(document.getElementById('rating_weight').value) || 0;
+    const parts = parseFloat(document.getElementById('parts_weight').value) || 0;
+    const total = cost + time + rating + parts;
+    
+    const totalBadge = document.getElementById('totalWeight');
+    totalBadge.textContent = total.toFixed(2);
+    
+    if (Math.abs(total - 1.0) < 0.01) {
+        totalBadge.className = 'badge bg-success';
+    } else {
+        totalBadge.className = 'badge bg-danger';
+    }
+}
+
+function resetDefaults() {
+    document.getElementById('cost_weight').value = 0.4;
+    document.getElementById('time_weight').value = 0.3;
+    document.getElementById('rating_weight').value = 0.2;
+    document.getElementById('parts_weight').value = 0.1;
+    updateTotal();
+}
+
+document.getElementById('cost_weight').addEventListener('input', updateTotal);
+document.getElementById('time_weight').addEventListener('input', updateTotal);
+document.getElementById('rating_weight').addEventListener('input', updateTotal);
+document.getElementById('parts_weight').addEventListener('input', updateTotal);
+
+updateTotal();
+</script>
+{% endblock %}

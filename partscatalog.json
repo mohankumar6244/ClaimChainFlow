@@ -1,0 +1,30 @@
+{
+  "pipe": {
+    "cost": 150,
+    "delivery_days": 1
+  },
+  "sealant": {
+    "cost": 50,
+    "delivery_days": 0
+  },
+  "drying_service": {
+    "cost": 500,
+    "delivery_days": 0
+  },
+  "cable": {
+    "cost": 200,
+    "delivery_days": 2
+  },
+  "breaker": {
+    "cost": 100,
+    "delivery_days": 1
+  },
+  "sprinkler_valve": {
+    "cost": 250,
+    "delivery_days": 2
+  },
+  "roof_tiles": {
+    "cost": 800,
+    "delivery_days": 3
+  }
+}

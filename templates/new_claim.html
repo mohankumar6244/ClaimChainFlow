@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}New Claim - Claims Optimizer{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-file-earmark-plus"></i> Submit New Claim</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('new_claim') }}">
+                    <div class="mb-3">
+                        <label for="claim_type" class="form-label">Claim Type <span class="text-danger">*</span></label>
+                        <select class="form-select" id="claim_type" name="claim_type" required>
+                            <option value="">Select claim type...</option>
+                            <option value="water_damage">Water Damage</option>
+                            <option value="fire_damage">Fire Damage</option>
+                            <option value="electrical">Electrical</option>
+                            <option value="plumbing">Plumbing</option>
+                            <option value="roof_damage">Roof Damage</option>
+                            <option value="storm_damage">Storm Damage</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="description" name="description" rows="5" 
+                                  placeholder="Describe the damage in detail (e.g., 'Burst pipe in basement causing water damage, need drying service and pipe replacement')" 
+                                  required></textarea>
+                        <div class="form-text">
+                            Include details about damage, parts needed, and any specific requirements. 
+                            Keywords like 'pipe', 'cable', 'roof tiles', 'drying service' help optimize vendor selection.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="location" class="form-label">Location <span class="text-danger">*</span></label>
+                        <select class="form-select" id="location" name="location" required>
+                            <option value="">Select location...</option>
+                            <option value="Northeast">Northeast</option>
+                            <option value="Midwest">Midwest</option>
+                            <option value="South">South</option>
+                            <option value="West">West</option>
+                            <option value="Nationwide">Nationwide</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="urgency" class="form-label">Urgency Level <span class="text-danger">*</span></label>
+                        <select class="form-select" id="urgency" name="urgency" required>
+                            <option value="">Select urgency...</option>
+                            <option value="high">High - Immediate attention required</option>
+                            <option value="medium">Medium - Address within a few days</option>
+                            <option value="low">Low - Can be scheduled</option>
+                        </select>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-lightning-charge"></i> Optimize & Submit Claim
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-3 bg-light">
+            <div class="card-body">
+                <h6 class="card-title"><i class="bi bi-lightbulb"></i> How It Works</h6>
+                <ol class="mb-0">
+                    <li>Submit your claim details above</li>
+                    <li>Our system extracts keywords and identifies needed parts</li>
+                    <li>We calculate cost, time, and match vendors to your claim type</li>
+                    <li>Vendors are scored based on configurable weights (cost, time, rating, parts)</li>
+                    <li>You receive the optimized vendor recommendation instantly</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

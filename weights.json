@@ -1,0 +1,6 @@
+{
+  "cost_weight": 0.4,
+  "time_weight": 0.3,
+  "rating_weight": 0.2,
+  "parts_weight": 0.1
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "vendor_id": "V001",
+    "name": "AquaFix Pro",
+    "specialty": ["plumbing", "water_damage"],
+    "avg_cost": 800,
+    "avg_days": 3,
+    "rating": 4.5,
+    "location": "Northeast",
+    "queue_delay": 1,
+    "parts_stock": ["pipe", "sealant", "drying_service"]
+  },
+  {
+    "vendor_id": "V002",
+    "name": "ElectriCare Services",
+    "specialty": ["electrical"],
+    "avg_cost": 1200,
+    "avg_days": 2,
+    "rating": 4.8,
+    "location": "Midwest",
+    "queue_delay": 0,
+    "parts_stock": ["cable", "breaker"]
+  },
+  {
+    "vendor_id": "V003",
+    "name": "FireSafe Solutions",
+    "specialty": ["fire_damage", "water_damage"],
+    "avg_cost": 2500,
+    "avg_days": 7,
+    "rating": 4.2,
+    "location": "West",
+    "queue_delay": 2,
+    "parts_stock": ["drying_service", "sprinkler_valve"]
+  },
+  {
+    "vendor_id": "V004",
+    "name": "RoofMasters Inc",
+    "specialty": ["roof_damage", "storm_damage"],
+    "avg_cost": 3000,
+    "avg_days": 5,
+    "rating": 4.6,
+    "location": "South",
+    "queue_delay": 1,
+    "parts_stock": ["roof_tiles"]
+  },
+  {
+    "vendor_id": "V005",
+    "name": "QuickFix Plumbing",
+    "specialty": ["plumbing"],
+    "avg_cost": 600,
+    "avg_days": 2,
+    "rating": 4.0,
+    "location": "Northeast",
+    "queue_delay": 0,
+    "parts_stock": ["pipe", "sealant"]
+  },
+  {
+    "vendor_id": "V006",
+    "name": "TotalCare Restoration",
+    "specialty": ["water_damage", "fire_damage", "storm_damage"],
+    "avg_cost": 2000,
+    "avg_days": 6,
+    "rating": 4.7,
+    "location": "Nationwide",
+    "queue_delay": 1,
+    "parts_stock": ["drying_service", "roof_tiles", "sprinkler_valve"]
+  }
+]

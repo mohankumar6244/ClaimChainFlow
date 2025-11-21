@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Claims Optimizer{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2><i class="bi bi-speedometer2"></i> Claims Dashboard</h2>
+            <a href="{{ url_for('new_claim') }}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Submit New Claim
+            </a>
+        </div>
+    </div>
+</div>
+
+{% if claims|length == 0 %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle"></i> No claims found. <a href="{{ url_for('new_claim') }}">Submit your first claim</a> to get started.
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Type</th>
+                            <th>Location</th>
+                            <th>Urgency</th>
+                            <th>Recommended Vendor</th>
+                            <th>Est. Cost</th>
+                            <th>Est. Days</th>
+                            <th>Risks</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for claim in claims|reverse %}
+                        <tr>
+                            <td><strong>#{{ claim.claim_id }}</strong></td>
+                            <td><span class="badge bg-secondary">{{ claim.claim_type }}</span></td>
+                            <td>{{ claim.location }}</td>
+                            <td>
+                                {% if claim.urgency == 'high' %}
+                                <span class="badge bg-danger">High</span>
+                                {% elif claim.urgency == 'medium' %}
+                                <span class="badge bg-warning text-dark">Medium</span>
+                                {% else %}
+                                <span class="badge bg-success">Low</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if claim.recommended_vendor %}
+                                {{ claim.recommended_vendor.vendor_name }}
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if claim.recommended_vendor %}
+                                ${{ "%.2f"|format(claim.recommended_vendor.estimated_cost) }}
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if claim.recommended_vendor %}
+                                {{ claim.recommended_vendor.estimated_days }} days
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if claim.cost_risk %}
+                                <span class="badge bg-danger badge-risk">Cost</span>
+                                {% endif %}
+                                {% if claim.delay_risk %}
+                                <span class="badge bg-warning text-dark badge-risk">Delay</span>
+                                {% endif %}
+                                {% if not claim.cost_risk and not claim.delay_risk %}
+                                <span class="text-muted">None</span>
+                                {% endif %}
+                            </td>
+                            <td><span class="badge bg-info">{{ claim.status }}</span></td>
+                            <td>{{ claim.created_at }}</td>
+                            <td>
+                                <a href="{{ url_for('claim_details', claim_id=claim.claim_id) }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-eye"></i> View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-info-circle"></i> About the Optimizer</h5>
+                <p class="card-text">
+                    This system analyzes claims and recommends the best vendor based on cost, time, vendor ratings, 
+                    and parts availability. The optimization algorithm considers multiple factors to ensure the 
+                    most efficient supply-chain flow for claim resolution.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
