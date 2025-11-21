@@ -1,82 +1,48 @@
 {% extends "base.html" %}
+{% block body %}
 
-{% block title %}Vendors - Claims Optimizer{% endblock %}
-
-{% block content %}
-<div class="row mb-4">
-    <div class="col-md-12">
-        <h2><i class="bi bi-building"></i> Vendor Directory</h2>
-        <p class="text-muted">Browse all available vendors in the supply-chain network.</p>
-    </div>
+<div class="d-flex justify-content-between mb-3">
+  <h3>Vendor Network</h3>
+  <a href="/" class="btn btn-outline-secondary">Back</a>
 </div>
 
-<div class="row">
-    {% for vendor in vendors %}
-    <div class="col-md-6 mb-4">
-        <div class="card h-100">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">{{ vendor.name }}</h5>
-                <small>{{ vendor.vendor_id }}</small>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-6">
-                        <h6 class="text-muted">Average Cost</h6>
-                        <h4 class="text-success">${{ vendor.avg_cost }}</h4>
-                    </div>
-                    <div class="col-6">
-                        <h6 class="text-muted">Average Days</h6>
-                        <h4 class="text-primary">{{ vendor.avg_days }} days</h4>
-                    </div>
-                </div>
+<div class="card shadow-sm">
+  <div class="card-body">
 
-                <div class="row mb-3">
-                    <div class="col-6">
-                        <h6 class="text-muted">Rating</h6>
-                        <h4 class="text-warning">{{ vendor.rating }} <i class="bi bi-star-fill"></i></h4>
-                    </div>
-                    <div class="col-6">
-                        <h6 class="text-muted">Queue Delay</h6>
-                        <h4>{{ vendor.queue_delay }} days</h4>
-                    </div>
-                </div>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Specialty</th>
+            <th>City</th>
+            <th>Avg Cost</th>
+            <th>Avg Days</th>
+            <th>Rating</th>
+            <th>Parts</th>
+            <th>Queue</th>
+          </tr>
+        </thead>
 
-                <div class="mb-3">
-                    <h6>Location:</h6>
-                    <span class="badge bg-info">{{ vendor.location }}</span>
-                </div>
+        <tbody>
+          {% for v in vendors %}
+          <tr>
+            <td>{{ v.name }}</td>
+            <td>{{ v.specialty }}</td>
+            <td>{{ v.city }}</td>
+            <td>₹{{ v.avg_cost }}</td>
+            <td>{{ v.avg_days }}</td>
+            <td>{{ v.rating }}</td>
+            <td>{{ v.parts_availability }}</td>
+            <td>{{ v.queue_length }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
 
-                <div class="mb-3">
-                    <h6>Specialties:</h6>
-                    {% for specialty in vendor.specialty %}
-                    <span class="badge bg-secondary me-1">{{ specialty }}</span>
-                    {% endfor %}
-                </div>
-
-                <div>
-                    <h6>Parts in Stock:</h6>
-                    {% for part in vendor.parts_stock %}
-                    <span class="badge bg-success me-1">{{ part }}</span>
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
+      </table>
     </div>
-    {% endfor %}
+
+  </div>
 </div>
 
-<div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-graph-up"></i> Vendor Performance Metrics</h5>
-                <p class="card-text">
-                    The system tracks vendor performance including average cost, completion time, customer ratings, 
-                    current queue delays, and parts availability. These metrics are used in the optimization algorithm 
-                    to recommend the best vendor for each claim.
-                </p>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}

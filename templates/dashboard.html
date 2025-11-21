@@ -1,149 +1,112 @@
 {% extends "base.html" %}
+{% block body %}
 
-{% block title %}Dashboard - Claims Optimizer{% endblock %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h3>Dashboard</h3>
+    <div class="small-muted">Recent claims and system recommendations</div>
+  </div>
+  <a href="/new-claim" class="btn btn-primary">
+    <i class="fa fa-plus me-2"></i> New Claim
+  </a>
+</div>
 
-{% block content %}
 <div class="row mb-4">
-    <div class="col-md-12">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2><i class="bi bi-speedometer2"></i> Claims Dashboard</h2>
-            <a href="{{ url_for('new_claim') }}" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> Submit New Claim
-            </a>
-        </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <small class="small-muted">Total Claims</small>
+      <h4>{{ claims|length }}</h4>
     </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <small class="small-muted">Open Flags</small>
+      <h4>
+        {{ claims | selectattr('optimization') | map(attribute='optimization') | selectattr('cash_risk_flag') | list | length }}
+      </h4>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="card shadow-sm p-3">
+      <small class="small-muted">Vendors</small>
+      <h4>{{ vendors|length }}</h4>
+    </div>
+  </div>
+
 </div>
 
-{% if claims|length == 0 %}
-<div class="row">
-    <div class="col-md-12">
-        <div class="alert alert-info">
-            <i class="bi bi-info-circle"></i> No claims found. <a href="{{ url_for('new_claim') }}">Submit your first claim</a> to get started.
-        </div>
-    </div>
-</div>
-{% else %}
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Claim ID</th>
-                            <th>Type</th>
-                            <th>Location</th>
-                            <th>Urgency</th>
-                            <th>Decision</th>
-                            <th>Vendor/Cash</th>
-                            <th>Amount</th>
-                            <th>Days</th>
-                            <th>Risk Flags</th>
-                            <th>Status</th>
-                            <th>Created</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for claim in claims|reverse %}
-                        {% set opt = claim.optimization or claim %}
-                        {% set rec_vendor = opt.recommended_vendor or claim.recommended_vendor %}
-                        {% set final_rec = opt.final_recommendation or "Vendor Repair Path" %}
-                        <tr>
-                            <td><strong>#{{ claim.claim_id }}</strong></td>
-                            <td><span class="badge bg-secondary">{{ claim.claim_type }}</span></td>
-                            <td>{{ claim.location }}</td>
-                            <td>
-                                {% if claim.urgency == 'high' %}
-                                <span class="badge bg-danger">High</span>
-                                {% elif claim.urgency == 'medium' %}
-                                <span class="badge bg-warning text-dark">Medium</span>
-                                {% else %}
-                                <span class="badge bg-success">Low</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if final_rec == "Vendor Repair Path" %}
-                                <span class="badge bg-success">Repair Path</span>
-                                {% else %}
-                                <span class="badge bg-info">Cash Settlement</span>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if final_rec == "Vendor Repair Path" and rec_vendor %}
-                                {{ rec_vendor.vendor_name }}
-                                {% elif final_rec == "Cash Settlement Recommended" %}
-                                Cash Payout
-                                {% else %}
-                                N/A
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if final_rec == "Vendor Repair Path" and rec_vendor %}
-                                ${{ "%.2f"|format(rec_vendor.estimated_cost) }}
-                                {% elif final_rec == "Cash Settlement Recommended" and opt.insurer_cash_pay %}
-                                ${{ "%.2f"|format(opt.insurer_cash_pay) }}
-                                {% else %}
-                                N/A
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if final_rec == "Vendor Repair Path" and rec_vendor %}
-                                {{ rec_vendor.estimated_days }} days
-                                {% else %}
-                                -
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if opt.cost_risk or claim.cost_risk %}
-                                <span class="badge bg-danger badge-risk mb-1">Cost</span><br>
-                                {% endif %}
-                                {% if opt.delay_risk or claim.delay_risk %}
-                                <span class="badge bg-warning text-dark badge-risk mb-1">Delay</span><br>
-                                {% endif %}
-                                {% if opt.cash_risk_flag %}
-                                <span class="badge bg-danger badge-risk mb-1">Cash</span><br>
-                                {% endif %}
-                                {% if not (opt.cost_risk or claim.cost_risk or opt.delay_risk or claim.delay_risk or opt.cash_risk_flag) %}
-                                <span class="text-success small">None</span>
-                                {% endif %}
-                            </td>
-                            <td><span class="badge bg-info">{{ claim.status }}</span></td>
-                            <td><small>{{ claim.created_at }}</small></td>
-                            <td>
-                                <a href="{{ url_for('claim_details', claim_id=claim.claim_id) }}" class="btn btn-sm btn-outline-primary">
-                                    <i class="bi bi-eye"></i> View
-                                </a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-{% endif %}
+<div class="card shadow-sm">
+  <div class="card-body">
 
-<div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card bg-light">
-            <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-info-circle"></i> About the Optimizer</h5>
-                <p class="card-text">
-                    This system provides comprehensive claim resolution optimization with dual-path analysis:
-                </p>
-                <ul>
-                    <li><strong>Vendor Repair Path:</strong> Analyzes vendors based on cost, time, ratings, and parts availability</li>
-                    <li><strong>Cash Settlement Path:</strong> Calculates allowed cash payouts (80% of estimated loss) and detects inflated claims</li>
-                    <li><strong>Comparative Decision Engine:</strong> Automatically recommends the most cost-effective path (repair vs. cash)</li>
-                </ul>
-                <p class="mb-0">
-                    The system flags high-risk claims (cost > $2,500, delay > 7 days, or inflated cash requests) to help 
-                    insurers make data-driven decisions and minimize payouts while maintaining customer satisfaction.
-                </p>
-            </div>
-        </div>
+    <h5 class="mb-3">Recent Claims</h5>
+
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Type</th>
+            <th>City</th>
+            <th>Est. Loss</th>
+            <th>Decision</th>
+            <th>Flags</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+        {% for c in claims %}
+          <tr>
+            <td>{{ c.claim_id }}</td>
+            <td>{{ c.claim_type.replace('_',' ').title() }}</td>
+            <td>{{ c.location_city }}</td>
+            <td>₹{{ c.estimated_loss }}</td>
+
+            <td>
+              {% if c.optimization %}
+                {% if c.optimization.final_recommendation == 'Vendor Repair Path' %}
+                  <span class="badge bg-success">Repair</span>
+                {% else %}
+                  <span class="badge bg-primary">Cash</span>
+                {% endif %}
+              {% else %}
+                <span class="small-muted">Pending</span>
+              {% endif %}
+            </td>
+
+            <td>
+              {% set flags = [] %}
+              {% if c.optimization %}
+                {% if c.optimization.cash_risk_flag %}
+                  {% set _ = flags.append('Inflated Cash') %}
+                {% endif %}
+              {% endif %}
+
+              {% if flags %}
+                {% for f in flags %}
+                  <span class="badge bg-danger">{{ f }}</span>
+                {% endfor %}
+              {% else %}
+                <span class="small-muted">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <a href="/claim/{{ c.claim_id }}" class="btn btn-sm btn-outline-primary">
+                View
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+
+      </table>
     </div>
+
+  </div>
 </div>
+
 {% endblock %}

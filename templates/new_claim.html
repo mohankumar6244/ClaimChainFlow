@@ -1,116 +1,60 @@
 {% extends "base.html" %}
+{% block body %}
 
-{% block title %}New Claim - Claims Optimizer{% endblock %}
+<h3 class="mb-3">New Claim</h3>
 
-{% block content %}
-<div class="row">
-    <div class="col-md-8 offset-md-2">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h4 class="mb-0"><i class="bi bi-file-earmark-plus"></i> Submit New Claim</h4>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ url_for('new_claim') }}">
-                    <div class="mb-3">
-                        <label for="claim_type" class="form-label">Claim Type <span class="text-danger">*</span></label>
-                        <select class="form-select" id="claim_type" name="claim_type" required>
-                            <option value="">Select claim type...</option>
-                            <option value="water_damage">Water Damage</option>
-                            <option value="fire_damage">Fire Damage</option>
-                            <option value="electrical">Electrical</option>
-                            <option value="plumbing">Plumbing</option>
-                            <option value="roof_damage">Roof Damage</option>
-                            <option value="storm_damage">Storm Damage</option>
-                        </select>
-                    </div>
+<div class="card shadow-sm">
+  <div class="card-body">
 
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="description" name="description" rows="5" 
-                                  placeholder="Describe the damage in detail (e.g., 'Burst pipe in basement causing water damage, need drying service and pipe replacement')" 
-                                  required></textarea>
-                        <div class="form-text">
-                            Include details about damage, parts needed, and any specific requirements. 
-                            Keywords like 'pipe', 'cable', 'roof tiles', 'drying service' help optimize vendor selection.
-                        </div>
-                    </div>
+    <form method="post">
 
-                    <div class="mb-3">
-                        <label for="location" class="form-label">Location <span class="text-danger">*</span></label>
-                        <select class="form-select" id="location" name="location" required>
-                            <option value="">Select location...</option>
-                            <option value="Northeast">Northeast</option>
-                            <option value="Midwest">Midwest</option>
-                            <option value="South">South</option>
-                            <option value="West">West</option>
-                            <option value="Nationwide">Nationwide</option>
-                        </select>
-                    </div>
+      <div class="row">
 
-                    <div class="mb-3">
-                        <label for="urgency" class="form-label">Urgency Level <span class="text-danger">*</span></label>
-                        <select class="form-select" id="urgency" name="urgency" required>
-                            <option value="">Select urgency...</option>
-                            <option value="high">High - Immediate attention required</option>
-                            <option value="medium">Medium - Address within a few days</option>
-                            <option value="low">Low - Can be scheduled</option>
-                        </select>
-                    </div>
-
-                    <hr class="my-4">
-                    <h5 class="mb-3"><i class="bi bi-cash-stack"></i> Cash Settlement Option</h5>
-
-                    <div class="mb-3">
-                        <label for="estimated_loss" class="form-label">Estimated Loss Amount</label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" min="0" class="form-control" 
-                                   id="estimated_loss" name="estimated_loss" 
-                                   placeholder="Auto-calculated if left blank">
-                        </div>
-                        <div class="form-text">
-                            Leave blank to auto-calculate based on repair estimates (typically 120% of repair cost).
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="requested_cash_amount" class="form-label">Requested Cash Settlement Amount <span class="text-muted">(Optional)</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" min="0" class="form-control" 
-                                   id="requested_cash_amount" name="requested_cash_amount" 
-                                   placeholder="Enter desired cash payout">
-                        </div>
-                        <div class="form-text">
-                            If provided, system will compare against allowed settlement (80% of estimated loss). 
-                            Leave blank to receive maximum allowed payout.
-                        </div>
-                    </div>
-
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="bi bi-lightning-charge"></i> Optimize & Submit Claim
-                        </button>
-                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
-                            <i class="bi bi-x-circle"></i> Cancel
-                        </a>
-                    </div>
-                </form>
-            </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Claim Type</label>
+          <select name="claim_type" class="form-select">
+            <option value="water_damage">Water Damage</option>
+            <option value="fire_damage">Fire Damage</option>
+            <option value="electrical">Electrical</option>
+            <option value="structural">Structural</option>
+          </select>
         </div>
 
-        <div class="card mt-3 bg-light">
-            <div class="card-body">
-                <h6 class="card-title"><i class="bi bi-lightbulb"></i> How It Works</h6>
-                <ol class="mb-0">
-                    <li>Submit your claim details above</li>
-                    <li>Our system extracts keywords and identifies needed parts</li>
-                    <li>We calculate cost, time, and match vendors to your claim type</li>
-                    <li>Vendors are scored based on configurable weights (cost, time, rating, parts)</li>
-                    <li>You receive the optimized vendor recommendation instantly</li>
-                </ol>
-            </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label">City</label>
+          <input name="location_city" class="form-control" required>
         </div>
-    </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Severity</label>
+          <select name="severity" class="form-select">
+            <option>low</option>
+            <option>medium</option>
+            <option>high</option>
+          </select>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Estimated Loss (₹)</label>
+          <input type="number" name="estimated_loss" class="form-control" required>
+        </div>
+
+        <div class="col-md-12 mb-3">
+          <label class="form-label">Description</label>
+          <textarea name="description" class="form-control" rows="3" required></textarea>
+        </div>
+
+        <div class="col-md-6 mb-3">
+          <label class="form-label">Requested Cash (optional) ₹</label>
+          <input type="number" name="requested_cash_amount" class="form-control">
+        </div>
+
+      </div>
+
+      <button class="btn btn-primary mt-2">Submit Claim</button>
+
+    </form>
+  </div>
 </div>
+
 {% endblock %}

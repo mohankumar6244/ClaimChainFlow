@@ -1,400 +1,150 @@
 {% extends "base.html" %}
+{% block body %}
 
-{% block title %}Claim #{{ claim.claim_id }} Details - Claims Optimizer{% endblock %}
-
-{% block content %}
-<div class="row mb-3">
-    <div class="col-md-12">
-        <div class="d-flex justify-content-between align-items-center">
-            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to Dashboard
-            </a>
-            <button class="btn btn-warning" onclick="recomputeClaim({{ claim.claim_id }})">
-                <i class="bi bi-arrow-clockwise"></i> Recompute Optimization
-            </button>
-        </div>
-    </div>
+<div class="d-flex justify-content-between mb-3">
+  <h3>Claim {{ claim.claim_id }}</h3>
+  <a href="/" class="btn btn-outline-secondary">Back</a>
 </div>
 
 <div class="row">
-    <div class="col-md-12">
-        <h2><i class="bi bi-file-text"></i> Claim #{{ claim.claim_id }} Details</h2>
+
+  <!-- LEFT SIDE -->
+  <div class="col-lg-6">
+
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5>Claim Summary</h5>
+        <p><strong>Type:</strong> {{ claim.claim_type.replace('_',' ').title() }}</p>
+        <p><strong>City:</strong> {{ claim.location_city }}</p>
+        <p><strong>Loss:</strong> ₹{{ claim.estimated_loss }}</p>
+        <p><strong>Description:</strong> {{ claim.description }}</p>
+      </div>
     </div>
-</div>
 
-{% set opt = claim.optimization or claim %}
-{% set rec_vendor = opt.get('recommended_vendor', claim.recommended_vendor) %}
+    {% if claim.optimization %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5>Recommended Vendor</h5>
 
-<div class="row mt-3">
-    <div class="col-md-6">
-        <div class="card h-100">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-info-circle"></i> Claim Information</h5>
-            </div>
-            <div class="card-body">
-                <table class="table table-borderless mb-0">
-                    <tr>
-                        <td><strong>Claim ID:</strong></td>
-                        <td>#{{ claim.claim_id }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Type:</strong></td>
-                        <td><span class="badge bg-secondary">{{ claim.claim_type }}</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Location:</strong></td>
-                        <td>{{ claim.location }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Urgency:</strong></td>
-                        <td>
-                            {% if claim.urgency == 'high' %}
-                            <span class="badge bg-danger">High</span>
-                            {% elif claim.urgency == 'medium' %}
-                            <span class="badge bg-warning text-dark">Medium</span>
-                            {% else %}
-                            <span class="badge bg-success">Low</span>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    <tr>
-                        <td><strong>Status:</strong></td>
-                        <td><span class="badge bg-info">{{ claim.status }}</span></td>
-                    </tr>
-                    <tr>
-                        <td><strong>Created:</strong></td>
-                        <td>{{ claim.created_at }}</td>
-                    </tr>
-                    {% if claim.estimated_loss %}
-                    <tr>
-                        <td><strong>Estimated Loss:</strong></td>
-                        <td><strong>${{ "%.2f"|format(claim.estimated_loss) }}</strong></td>
-                    </tr>
-                    {% endif %}
-                </table>
-                <hr>
-                <h6><strong>Description:</strong></h6>
-                <p>{{ claim.description }}</p>
-            </div>
+        <div class="d-flex align-items-center">
+          <div class="score-badge me-3">{{ claim.optimization.recommended_vendor.score }}</div>
+          <div>
+            <strong>{{ claim.optimization.recommended_vendor.name }}</strong><br>
+            <span class="small-muted">₹{{ claim.optimization.recommended_vendor.vendor_estimated_cost }} |
+              {{ claim.optimization.recommended_vendor.vendor_estimated_days }} days</span>
+          </div>
         </div>
+
+        <button class="btn btn-outline-secondary mt-3" onclick="recompute()">Recompute</button>
+      </div>
     </div>
 
-    <div class="col-md-6">
-        {% set final_rec = opt.get('final_recommendation', "Vendor Repair Path") %}
-        {% if final_rec == "Vendor Repair Path" %}
-        <div class="card border-success h-100">
-            <div class="card-header bg-success text-white">
-                <h5 class="mb-0"><i class="bi bi-trophy"></i> Final Recommendation: Vendor Repair</h5>
-            </div>
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5>Cash Settlement Analysis</h5>
+
+        <p><strong>Allowed Cash:</strong> ₹{{ claim.optimization.cash_payout_allowed }}</p>
+
+        <p><strong>Requested:</strong>
+          {% if claim.optimization.requested_cash_amount %}
+            ₹{{ claim.optimization.requested_cash_amount }}
+          {% else %}
+            <em>Not requested</em>
+          {% endif %}
+        </p>
+
+        <p><strong>Insurer Payable:</strong> ₹{{ claim.optimization.insurer_cash_pay }}</p>
+
+        {% if claim.optimization.cash_risk_flag %}
+          <span class="badge bg-danger">{{ claim.optimization.cash_risk_flag }}</span>
+        {% endif %}
+
+        <h6 class="mt-3">
+          Final Recommendation:
+          {% if claim.optimization.final_recommendation == "Vendor Repair Path" %}
+            <span class="badge bg-success">Vendor Repair</span>
+          {% else %}
+            <span class="badge bg-primary">Cash Settlement</span>
+          {% endif %}
+        </h6>
+
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- RIGHT SIDE -->
+  <div class="col-lg-6">
+
+    {% if claim.optimization %}
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5>Parts Needed</h5>
+        {% if claim.optimization.parts_needed %}
+          <ul>
+            {% for p in claim.optimization.parts_needed %}
+              <li>{{ p }}</li>
+            {% endfor %}
+          </ul>
         {% else %}
-        <div class="card border-info h-100">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0"><i class="bi bi-cash-stack"></i> Final Recommendation: Cash Settlement</h5>
-            </div>
+          <p class="small-muted">No parts detected.</p>
         {% endif %}
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-6 text-center">
-                        <h6 class="text-muted mb-2">Repair Cost</h6>
-                        <h3 class="{% if final_rec == 'Vendor Repair Path' %}text-success{% else %}text-muted{% endif %}">
-                            ${{ "%.2f"|format(opt.get('repair_cost', rec_vendor.estimated_cost if rec_vendor else 0) or 0) }}
-                        </h3>
-                        {% if final_rec == "Vendor Repair Path" %}
-                        <span class="badge bg-success">RECOMMENDED</span>
-                        {% endif %}
-                    </div>
-                    <div class="col-6 text-center">
-                        <h6 class="text-muted mb-2">Cash Payout</h6>
-                        <h3 class="{% if final_rec == 'Cash Settlement Recommended' %}text-info{% else %}text-muted{% endif %}">
-                            ${{ "%.2f"|format(opt.get('cash_cost', 0) or 0) }}
-                        </h3>
-                        {% if final_rec == "Cash Settlement Recommended" %}
-                        <span class="badge bg-info">RECOMMENDED</span>
-                        {% endif %}
-                    </div>
-                </div>
-                
-                <hr>
-                
-                <div class="alert {% if final_rec == 'Vendor Repair Path' %}alert-success{% else %}alert-info{% endif %} mb-0">
-                    <h6 class="alert-heading">
-                        <i class="bi bi-{% if final_rec == 'Vendor Repair Path' %}tools{% else %}currency-dollar{% endif %}"></i>
-                        {{ final_rec }}
-                    </h6>
-                    <p class="mb-0">
-                        {% if final_rec == "Vendor Repair Path" %}
-                        Vendor repair is more cost-effective. 
-                        {% set savings = (opt.get('cash_cost', 0) or 0) - (opt.get('repair_cost', 0) or 0) %}
-                        {% if savings > 0 %}
-                        Savings: <strong>${{ "%.2f"|format(savings) }}</strong>
-                        {% endif %}
-                        {% else %}
-                        Cash settlement is recommended as it's more economical than repair costs.
-                        {% set savings = (opt.get('repair_cost', 0) or 0) - (opt.get('cash_cost', 0) or 0) %}
-                        {% if savings > 0 %}
-                        Savings: <strong>${{ "%.2f"|format(savings) }}</strong>
-                        {% endif %}
-                        {% endif %}
-                    </p>
-                </div>
-            </div>
-        </div>
+      </div>
     </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5>Vendor Ranking</h5>
+
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Cost</th>
+                <th>Days</th>
+                <th>Rating</th>
+                <th>Parts</th>
+                <th>Score</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+
+            <tbody>
+            {% for v in claim.optimization.vendors_evaluated %}
+              <tr>
+                <td>{{ v.name }}</td>
+                <td>₹{{ v.vendor_estimated_cost }}</td>
+                <td>{{ v.vendor_estimated_days }}</td>
+                <td>{{ v.rating }}</td>
+                <td>{{ v.parts_availability }}</td>
+                <td>{{ v.score }}</td>
+                <td>
+                  {% if v.delay_risk %}<span class="badge bg-warning text-dark">Delay</span>{% endif %}
+                  {% if v.cost_risk %}<span class="badge bg-danger">High Cost</span>{% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+
+          </table>
+        </div>
+
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
 </div>
 
-<div class="row mt-4">
-    <div class="col-md-6">
-        {% if rec_vendor %}
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-building"></i> Recommended Vendor (Repair Option)</h5>
-            </div>
-            <div class="card-body">
-                <h4>{{ rec_vendor.vendor_name }}</h4>
-                <p class="text-muted">{{ rec_vendor.vendor_id }}</p>
-                
-                <div class="row mt-3">
-                    <div class="col-6">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Repair Cost</h6>
-                                <h4 class="text-success">${{ "%.2f"|format(rec_vendor.estimated_cost) }}</h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Repair Days</h6>
-                                <h4 class="text-primary">{{ rec_vendor.estimated_days }}</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row mt-2">
-                    <div class="col-6">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Rating</h6>
-                                <h4 class="text-warning">{{ rec_vendor.rating }} <i class="bi bi-star-fill"></i></h4>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-6">
-                        <div class="card bg-light">
-                            <div class="card-body text-center">
-                                <h6 class="text-muted">Score</h6>
-                                <h4 class="text-info">{{ "%.1f"|format(rec_vendor.score * 100) }}%</h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="mt-3">
-                    <h6>Specialties:</h6>
-                    {% for specialty in rec_vendor.specialty %}
-                    <span class="badge bg-secondary me-1">{{ specialty }}</span>
-                    {% endfor %}
-                </div>
-
-                <div class="mt-2">
-                    <h6>Parts Availability:</h6>
-                    <div class="progress">
-                        <div class="progress-bar bg-success" role="progressbar" 
-                             style="width: {{ (rec_vendor.parts_availability * 100)|int }}%">
-                            {{ (rec_vendor.parts_availability * 100)|int }}%
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endif %}
-    </div>
-
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header bg-warning text-dark">
-                <h5 class="mb-0"><i class="bi bi-cash-coin"></i> Cash Settlement Analysis</h5>
-            </div>
-            <div class="card-body">
-                <table class="table table-sm">
-                    <tr>
-                        <td><strong>Estimated Loss:</strong></td>
-                        <td class="text-end">${{ "%.2f"|format(claim.estimated_loss or ((opt.get('repair_cost', 0) or rec_vendor.estimated_cost if rec_vendor else 0) * 1.2) or 0) }}</td>
-                    </tr>
-                    <tr>
-                        <td><strong>Settlement Factor:</strong></td>
-                        <td class="text-end">80%</td>
-                    </tr>
-                    <tr class="table-active">
-                        <td><strong>Max Cash Payout Allowed:</strong></td>
-                        <td class="text-end"><strong>${{ "%.2f"|format(opt.get('cash_payout_allowed', 0) or 0) }}</strong></td>
-                    </tr>
-                    {% if opt.get('requested_cash_amount') %}
-                    <tr>
-                        <td><strong>Claimant Requested:</strong></td>
-                        <td class="text-end">${{ "%.2f"|format(opt.get('requested_cash_amount', 0)) }}</td>
-                    </tr>
-                    {% endif %}
-                    <tr class="table-info">
-                        <td><strong>Insurer Will Pay:</strong></td>
-                        <td class="text-end"><strong>${{ "%.2f"|format(opt.get('insurer_cash_pay', 0) or 0) }}</strong></td>
-                    </tr>
-                </table>
-
-                {% if opt.get('cash_risk_flag') %}
-                <div class="alert alert-danger mt-3 mb-0">
-                    <i class="bi bi-exclamation-triangle-fill"></i> <strong>{{ opt.get('cash_risk_flag') }}</strong>
-                    <p class="mb-0 small mt-1">Requested amount exceeds policy limits. Paying maximum allowed.</p>
-                </div>
-                {% else %}
-                <div class="alert alert-success mt-3 mb-0">
-                    <i class="bi bi-check-circle-fill"></i> Cash settlement within policy limits.
-                </div>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header bg-danger text-white">
-                <h5 class="mb-0"><i class="bi bi-exclamation-triangle"></i> Comprehensive Risk Assessment</h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-4">
-                        <h6>Cost Risk:</h6>
-                        {% if opt.get('cost_risk', claim.cost_risk) %}
-                        <span class="badge bg-danger badge-risk">HIGH - Repair cost exceeds $2,500</span>
-                        {% else %}
-                        <span class="badge bg-success badge-risk">LOW - Cost acceptable</span>
-                        {% endif %}
-                    </div>
-                    <div class="col-md-4">
-                        <h6>Delay Risk:</h6>
-                        {% if opt.get('delay_risk', claim.delay_risk) %}
-                        <span class="badge bg-warning text-dark badge-risk">HIGH - Repair exceeds 7 days</span>
-                        {% else %}
-                        <span class="badge bg-success badge-risk">LOW - Timeline acceptable</span>
-                        {% endif %}
-                    </div>
-                    <div class="col-md-4">
-                        <h6>Cash Risk:</h6>
-                        {% if opt.get('cash_risk_flag') %}
-                        <span class="badge bg-danger badge-risk">{{ opt.get('cash_risk_flag') }}</span>
-                        {% else %}
-                        <span class="badge bg-success badge-risk">NO CASH RISK</span>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header bg-info text-white">
-                <h5 class="mb-0"><i class="bi bi-tools"></i> Parts Needed</h5>
-            </div>
-            <div class="card-body">
-                {% set parts = opt.get('parts_needed', claim.parts_needed or []) %}
-                {% if parts|length > 0 %}
-                <div class="row">
-                    {% for part in parts %}
-                    <div class="col-md-3 mb-2">
-                        <span class="badge bg-primary badge-risk">{{ part }}</span>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted mb-0">No specific parts identified from description.</p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="row mt-4">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-header bg-secondary text-white">
-                <h5 class="mb-0"><i class="bi bi-list-ol"></i> All Vendor Rankings</h5>
-            </div>
-            <div class="card-body">
-                {% set all_vendors = opt.get('vendors_evaluated', claim.all_vendors or []) %}
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Rank</th>
-                            <th>Vendor</th>
-                            <th>Score</th>
-                            <th>Est. Cost</th>
-                            <th>Est. Days</th>
-                            <th>Rating</th>
-                            <th>Parts Avail.</th>
-                            <th>Location</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for vendor in all_vendors %}
-                        <tr {% if loop.index == 1 %}class="table-success"{% endif %}>
-                            <td>
-                                {% if loop.index == 1 %}
-                                <i class="bi bi-trophy-fill text-warning"></i>
-                                {% endif %}
-                                #{{ loop.index }}
-                            </td>
-                            <td>
-                                <strong>{{ vendor.vendor_name }}</strong><br>
-                                <small class="text-muted">{{ vendor.vendor_id }}</small>
-                            </td>
-                            <td><strong>{{ "%.4f"|format(vendor.score) }}</strong></td>
-                            <td>${{ "%.2f"|format(vendor.estimated_cost) }}</td>
-                            <td>{{ vendor.estimated_days }} days</td>
-                            <td>{{ vendor.rating }} <i class="bi bi-star-fill text-warning"></i></td>
-                            <td>{{ (vendor.parts_availability * 100)|int }}%</td>
-                            <td>{{ vendor.location }}</td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-{% endblock %}
-
-{% block extra_js %}
 <script>
-function recomputeClaim(claimId) {
-    if (!confirm('Recompute optimization for this claim? This will recalculate vendor scores and cash settlement based on current weights.')) {
-        return;
-    }
-    
-    fetch(`/api/recompute/${claimId}`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert('Claim recomputed successfully!');
-            location.reload();
-        } else {
-            alert('Error recomputing claim: ' + (data.error || 'Unknown error'));
-        }
-    })
-    .catch(error => {
-        alert('Error recomputing claim: ' + error);
-    });
+function recompute(){
+  fetch("/api/recompute/{{claim.claim_id}}", {method:"POST"})
+    .then(r => r.json())
+    .then(j => { if(j.status === "ok") location.reload(); })
+    .catch(e => alert("Recompute failed."));
 }
 </script>
+
 {% endblock %}

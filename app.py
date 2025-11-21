@@ -5,6 +5,12 @@ from datetime import datetime
 
 app = Flask(__name__)
 
+# ADD THIS BLOCK RIGHT HERE ⬇⬇⬇
+@app.context_processor
+def inject_now():
+    return {'now': datetime.utcnow()}
+# ⬆⬆⬆ END OF INSERT
+
 def load_json(filename):
     try:
         with open(filename, 'r') as f:
@@ -327,4 +333,4 @@ def admin():
     return render_template('admin.html', weights=weights)
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000)
