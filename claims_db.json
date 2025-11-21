@@ -168,7 +168,11 @@
       "cash_cost": 1257.6,
       "delay_risk": false,
       "cost_risk": false
-    }
+    },
+    "location_city": "Northeast",
+    "estimated_loss": 0.0,
+    "final_recommendation": "Cash Settlement Recommended",
+    "cash_risk_flag": null
   },
   {
     "claim_id": 2,
@@ -178,19 +182,7 @@
     "urgency": "high",
     "status": "pending",
     "created_at": "2025-11-21 12:44:42",
-    "recommended_vendor": {
-      "vendor_id": "V005",
-      "vendor_name": "QuickFix Plumbing",
-      "estimated_cost": 1310.0,
-      "estimated_days": 3,
-      "rating": 4.0,
-      "parts_availability": 0.5,
-      "location": "Northeast",
-      "specialty": [
-        "plumbing"
-      ],
-      "score": 0.91
-    },
+    "recommended_vendor": {},
     "all_vendors": [
       {
         "vendor_id": "V005",
@@ -249,11 +241,292 @@
         "score": 0.218
       }
     ],
-    "parts_needed": [
-      "pipe",
-      "drying_service"
-    ],
+    "parts_needed": [],
     "delay_risk": false,
-    "cost_risk": false
+    "cost_risk": false,
+    "location_city": "Midwest",
+    "estimated_loss": 0.0,
+    "final_recommendation": null,
+    "cash_risk_flag": null
+  },
+  {
+    "claim_id": 3,
+    "claim_type": "plumbing",
+    "description": "gw,'",
+    "location": "vam",
+    "urgency": null,
+    "estimated_loss": 100000.0,
+    "status": "pending",
+    "created_at": "2025-11-21 23:02:36",
+    "optimization": {
+      "vendors_evaluated": [
+        {
+          "vendor_id": "V005",
+          "vendor_name": "QuickFix Plumbing",
+          "estimated_cost": 660.0,
+          "estimated_days": 2,
+          "rating": 4.0,
+          "parts_availability": 1.0,
+          "location": "Northeast",
+          "specialty": [
+            "plumbing"
+          ],
+          "score": 0.96
+        },
+        {
+          "vendor_id": "V001",
+          "vendor_name": "AquaFix Pro",
+          "estimated_cost": 880.0,
+          "estimated_days": 4,
+          "rating": 4.5,
+          "parts_availability": 1.0,
+          "location": "Northeast",
+          "specialty": [
+            "plumbing",
+            "water_damage"
+          ],
+          "score": 0.28
+        }
+      ],
+      "recommended_vendor": {
+        "vendor_id": "V005",
+        "vendor_name": "QuickFix Plumbing",
+        "estimated_cost": 660.0,
+        "estimated_days": 2,
+        "rating": 4.0,
+        "parts_availability": 1.0,
+        "location": "Northeast",
+        "specialty": [
+          "plumbing"
+        ],
+        "score": 0.96
+      },
+      "parts_needed": [],
+      "repair_cost": 660.0,
+      "predicted_repair_days": 2,
+      "cash_payout_allowed": 80000.0,
+      "insurer_cash_pay": 80000.0,
+      "requested_cash_amount": 100000.0,
+      "cash_risk_flag": "Inflated Cash Claim Detected",
+      "final_recommendation": "Vendor Repair Path"
+    },
+    "location_city": "vam",
+    "recommended_vendor": {
+      "vendor_id": "V005",
+      "vendor_name": "QuickFix Plumbing",
+      "estimated_cost": 660.0,
+      "estimated_days": 2,
+      "rating": 4.0,
+      "parts_availability": 1.0,
+      "location": "Northeast",
+      "specialty": [
+        "plumbing"
+      ],
+      "score": 0.96
+    },
+    "parts_needed": [],
+    "final_recommendation": "Vendor Repair Path",
+    "cash_risk_flag": "Inflated Cash Claim Detected"
+  },
+  {
+    "claim_id": 4,
+    "claim_type": "water_damage",
+    "description": "need new water piper all over the place",
+    "location": "Bengaluru",
+    "urgency": "medium",
+    "estimated_loss": 15000.0,
+    "status": "pending",
+    "created_at": "2025-11-21 23:14:29",
+    "optimization": {
+      "vendors_evaluated": [
+        {
+          "vendor_id": "V005",
+          "vendor_name": "QuickFix Plumbing",
+          "estimated_cost": 660.0,
+          "estimated_days": 2,
+          "rating": 4.0,
+          "parts_availability": 1.0,
+          "location": "Northeast",
+          "specialty": [
+            "plumbing"
+          ],
+          "score": 0.96
+        },
+        {
+          "vendor_id": "V001",
+          "vendor_name": "AquaFix Pro",
+          "estimated_cost": 880.0,
+          "estimated_days": 4,
+          "rating": 4.5,
+          "parts_availability": 1.0,
+          "location": "Northeast",
+          "specialty": [
+            "plumbing",
+            "water_damage"
+          ],
+          "score": 0.8522
+        },
+        {
+          "vendor_id": "V006",
+          "vendor_name": "TotalCare Restoration",
+          "estimated_cost": 2200.0,
+          "estimated_days": 7,
+          "rating": 4.7,
+          "parts_availability": 1.0,
+          "location": "Nationwide",
+          "specialty": [
+            "water_damage",
+            "fire_damage",
+            "storm_damage"
+          ],
+          "score": 0.479
+        },
+        {
+          "vendor_id": "V003",
+          "vendor_name": "FireSafe Solutions",
+          "estimated_cost": 2750.0,
+          "estimated_days": 9,
+          "rating": 4.2,
+          "parts_availability": 1.0,
+          "location": "West",
+          "specialty": [
+            "fire_damage",
+            "water_damage"
+          ],
+          "score": 0.268
+        }
+      ],
+      "recommended_vendor": {
+        "vendor_id": "V005",
+        "vendor_name": "QuickFix Plumbing",
+        "estimated_cost": 660.0,
+        "estimated_days": 2,
+        "rating": 4.0,
+        "parts_availability": 1.0,
+        "location": "Northeast",
+        "specialty": [
+          "plumbing"
+        ],
+        "score": 0.96
+      },
+      "parts_needed": [],
+      "repair_cost": 660.0,
+      "predicted_repair_days": 2,
+      "cash_payout_allowed": 12000.0,
+      "insurer_cash_pay": 10000.0,
+      "requested_cash_amount": 10000.0,
+      "cash_risk_flag": null,
+      "final_recommendation": "Vendor Repair Path"
+    },
+    "location_city": "Bengaluru",
+    "recommended_vendor": {
+      "vendor_id": "V005",
+      "vendor_name": "QuickFix Plumbing",
+      "estimated_cost": 660.0,
+      "estimated_days": 2,
+      "rating": 4.0,
+      "parts_availability": 1.0,
+      "location": "Northeast",
+      "specialty": [
+        "plumbing"
+      ],
+      "score": 0.96
+    },
+    "parts_needed": [],
+    "final_recommendation": "Vendor Repair Path",
+    "cash_risk_flag": null
+  },
+  {
+    "claim_id": 5,
+    "claim_type": "roof_damage",
+    "description": "Heavy rain and wind caused multiple roof tiles to break and fall off.  \r\nWater has leaked through the damaged area, causing moisture buildup on the ceiling.  \r\nThere are visible cracks and gaps where sealant seems to have worn off.  \r\nThe roof structure near the gutter section is slightly warped and rainwater is entering the house.  \r\nImmediate repair is required to prevent internal water damage and electrical issues.\r\n",
+    "location": "Mumbai",
+    "urgency": "high",
+    "estimated_loss": 100000.0,
+    "status": "pending",
+    "created_at": "2025-11-21 23:22:20",
+    "optimization": {
+      "vendors_evaluated": [
+        {
+          "vendor_id": "V006",
+          "vendor_name": "TotalCare Restoration",
+          "estimated_cost": 3550.0,
+          "estimated_days": 10,
+          "rating": 4.7,
+          "parts_availability": 0.6666666666666666,
+          "location": "Nationwide",
+          "specialty": [
+            "water_damage",
+            "fire_damage",
+            "storm_damage"
+          ],
+          "score": 0.6547
+        },
+        {
+          "vendor_id": "V004",
+          "vendor_name": "RoofMasters Inc",
+          "estimated_cost": 4650.0,
+          "estimated_days": 9,
+          "rating": 4.6,
+          "parts_availability": 0.3333333333333333,
+          "location": "South",
+          "specialty": [
+            "roof_damage",
+            "storm_damage"
+          ],
+          "score": 0.5173
+        }
+      ],
+      "recommended_vendor": {
+        "vendor_id": "V006",
+        "vendor_name": "TotalCare Restoration",
+        "estimated_cost": 3550.0,
+        "estimated_days": 10,
+        "rating": 4.7,
+        "parts_availability": 0.6666666666666666,
+        "location": "Nationwide",
+        "specialty": [
+          "water_damage",
+          "fire_damage",
+          "storm_damage"
+        ],
+        "score": 0.6547
+      },
+      "parts_needed": [
+        "sealant",
+        "drying_service",
+        "roof_tiles"
+      ],
+      "repair_cost": 3550.0,
+      "predicted_repair_days": 10,
+      "cash_payout_allowed": 80000.0,
+      "insurer_cash_pay": 80000.0,
+      "requested_cash_amount": 1000000.0,
+      "cash_risk_flag": "Inflated Cash Claim Detected",
+      "final_recommendation": "Vendor Repair Path"
+    },
+    "location_city": "Mumbai",
+    "recommended_vendor": {
+      "vendor_id": "V006",
+      "vendor_name": "TotalCare Restoration",
+      "estimated_cost": 3550.0,
+      "estimated_days": 10,
+      "rating": 4.7,
+      "parts_availability": 0.6666666666666666,
+      "location": "Nationwide",
+      "specialty": [
+        "water_damage",
+        "fire_damage",
+        "storm_damage"
+      ],
+      "score": 0.6547
+    },
+    "parts_needed": [
+      "sealant",
+      "drying_service",
+      "roof_tiles"
+    ],
+    "final_recommendation": "Vendor Repair Path",
+    "cash_risk_flag": "Inflated Cash Claim Detected"
   }
 ]

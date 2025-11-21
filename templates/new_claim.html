@@ -3,55 +3,80 @@
 
 <h3 class="mb-3">New Claim</h3>
 
-<div class="card shadow-sm">
+<div class="card shadow-sm border-0">
   <div class="card-body">
 
     <form method="post">
 
       <div class="row">
 
+        <!-- CLAIM TYPE -->
         <div class="col-md-6 mb-3">
-          <label class="form-label">Claim Type</label>
-          <select name="claim_type" class="form-select">
+          <label class="form-label fw-semibold">Claim Type</label>
+          <select name="claim_type" class="form-select" required>
+            <option value="">Select Type</option>
             <option value="water_damage">Water Damage</option>
             <option value="fire_damage">Fire Damage</option>
             <option value="electrical">Electrical</option>
-            <option value="structural">Structural</option>
+            <option value="plumbing">Plumbing</option>
+            <option value="roof_damage">Roof Damage</option>
+            <option value="storm_damage">Storm Damage</option>
           </select>
         </div>
 
+        <!-- CITY DROPDOWN (RESTORED) -->
         <div class="col-md-6 mb-3">
-          <label class="form-label">City</label>
-          <input name="location_city" class="form-control" required>
-        </div>
-
-        <div class="col-md-6 mb-3">
-          <label class="form-label">Severity</label>
-          <select name="severity" class="form-select">
-            <option>low</option>
-            <option>medium</option>
-            <option>high</option>
+          <label class="form-label fw-semibold">City</label>
+          <select name="location" class="form-select" required>
+            <option value="">Select City</option>
+            <option>Hyderabad</option>
+            <option>Bengaluru</option>
+            <option>Chennai</option>
+            <option>Mumbai</option>
+            <option>Pune</option>
+            <option>Delhi</option>
+            <option>Kolkata</option>
+            <option>Ahmedabad</option>
+            <option>Vizag</option>
+            <option>Vijayawada</option>
+            <option>Coimbatore</option>
+            <option>Other</option>
           </select>
         </div>
 
+        <!-- LOSS -->
         <div class="col-md-6 mb-3">
-          <label class="form-label">Estimated Loss (₹)</label>
-          <input type="number" name="estimated_loss" class="form-control" required>
+          <label class="form-label fw-semibold">Estimated Loss (₹)</label>
+          <input type="number" name="estimated_loss" class="form-control" min="0" required>
         </div>
 
+        <!-- REQUESTED CASH -->
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Requested Cash (optional)</label>
+          <input type="number" name="requested_cash_amount" class="form-control" min="0" placeholder="Optional">
+        </div>
+
+        <!-- URGENCY -->
         <div class="col-md-12 mb-3">
-          <label class="form-label">Description</label>
-          <textarea name="description" class="form-control" rows="3" required></textarea>
+          <label class="form-label fw-semibold">Urgency</label>
+          <select name="urgency" class="form-select">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
         </div>
 
-        <div class="col-md-6 mb-3">
-          <label class="form-label">Requested Cash (optional) ₹</label>
-          <input type="number" name="requested_cash_amount" class="form-control">
+        <!-- DESCRIPTION -->
+        <div class="col-md-12 mb-3">
+          <label class="form-label fw-semibold">Description</label>
+          <textarea name="description" class="form-control" rows="3" required placeholder="Describe the damage, what happened, visible issues…"></textarea>
         </div>
 
       </div>
 
-      <button class="btn btn-primary mt-2">Submit Claim</button>
+      <button class="btn btn-primary mt-2 px-4">
+        Submit Claim
+      </button>
 
     </form>
   </div>

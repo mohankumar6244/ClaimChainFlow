@@ -19,8 +19,8 @@
             <th>Avg Cost</th>
             <th>Avg Days</th>
             <th>Rating</th>
-            <th>Parts</th>
-            <th>Queue</th>
+            <th>Parts in Stock</th>
+            <th>Queue Delay</th>
           </tr>
         </thead>
 
@@ -28,13 +28,23 @@
           {% for v in vendors %}
           <tr>
             <td>{{ v.name }}</td>
-            <td>{{ v.specialty }}</td>
-            <td>{{ v.city }}</td>
+            <td>{{ v.specialty | join(', ') }}</td>
+            <td>{{ v.location }}</td>
             <td>₹{{ v.avg_cost }}</td>
             <td>{{ v.avg_days }}</td>
             <td>{{ v.rating }}</td>
-            <td>{{ v.parts_availability }}</td>
-            <td>{{ v.queue_length }}</td>
+
+            <!-- FIX: vendor.parts_stock is a LIST -->
+            <td>
+              {% if v.parts_stock %}
+                {{ v.parts_stock | join(', ') }}
+              {% else %}
+                <span class="small-muted">None</span>
+              {% endif %}
+            </td>
+
+            <!-- FIX: queue_delay -->
+            <td>{{ v.queue_delay }} days</td>
           </tr>
           {% endfor %}
         </tbody>

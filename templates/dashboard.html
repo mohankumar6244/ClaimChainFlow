@@ -13,31 +13,41 @@
 
 <div class="row mb-4">
 
+  <!-- TOTAL CLAIMS -->
   <div class="col-md-3">
     <div class="card shadow-sm p-3">
       <small class="small-muted">Total Claims</small>
-      <h4>{{ claims|length }}</h4>
+      <h4>{{ claims | length }}</h4>
     </div>
   </div>
 
+  <!-- FLAGS -->
   <div class="col-md-3">
     <div class="card shadow-sm p-3">
       <small class="small-muted">Open Flags</small>
-      <h4>
-        {{ claims | selectattr('optimization') | map(attribute='optimization') | selectattr('cash_risk_flag') | list | length }}
-      </h4>
+
+      {% set flagged = [] %}
+      {% for c in claims %}
+        {% if c.optimization and c.optimization.cash_risk_flag %}
+          {% set _ = flagged.append(1) %}
+        {% endif %}
+      {% endfor %}
+
+      <h4>{{ flagged | length }}</h4>
     </div>
   </div>
 
+  <!-- VENDORS COUNT -->
   <div class="col-md-3">
     <div class="card shadow-sm p-3">
       <small class="small-muted">Vendors</small>
-      <h4>{{ vendors|length }}</h4>
+      <h4>{{ vendors|length if vendors is defined else "--" }}</h4>
     </div>
   </div>
 
 </div>
 
+<!-- RECENT CLAIMS TABLE -->
 <div class="card shadow-sm">
   <div class="card-body">
 
@@ -59,15 +69,20 @@
 
         <tbody>
         {% for c in claims %}
+          {% set opt = c.optimization or {} %}
+
           <tr>
             <td>{{ c.claim_id }}</td>
+
             <td>{{ c.claim_type.replace('_',' ').title() }}</td>
-            <td>{{ c.location_city }}</td>
-            <td>₹{{ c.estimated_loss }}</td>
+
+            <td>{{ c.location or "—" }}</td>
+
+            <td>₹{{ c.estimated_loss or 0 }}</td>
 
             <td>
-              {% if c.optimization %}
-                {% if c.optimization.final_recommendation == 'Vendor Repair Path' %}
+              {% if opt.final_recommendation %}
+                {% if opt.final_recommendation == "Vendor Repair Path" %}
                   <span class="badge bg-success">Repair</span>
                 {% else %}
                   <span class="badge bg-primary">Cash</span>
@@ -78,17 +93,8 @@
             </td>
 
             <td>
-              {% set flags = [] %}
-              {% if c.optimization %}
-                {% if c.optimization.cash_risk_flag %}
-                  {% set _ = flags.append('Inflated Cash') %}
-                {% endif %}
-              {% endif %}
-
-              {% if flags %}
-                {% for f in flags %}
-                  <span class="badge bg-danger">{{ f }}</span>
-                {% endfor %}
+              {% if opt.cash_risk_flag %}
+                <span class="badge bg-danger">Inflated Cash</span>
               {% else %}
                 <span class="small-muted">—</span>
               {% endif %}
@@ -100,6 +106,7 @@
               </a>
             </td>
           </tr>
+
         {% endfor %}
         </tbody>
 

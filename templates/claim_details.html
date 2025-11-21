@@ -1,148 +1,222 @@
 {% extends "base.html" %}
 {% block body %}
 
-<div class="d-flex justify-content-between mb-3">
-  <h3>Claim {{ claim.claim_id }}</h3>
-  <a href="/" class="btn btn-outline-secondary">Back</a>
+<style>
+  .section-title {
+      font-weight: 600;
+      color: #1b4f9c;
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+  }
+
+  .info-label {
+      font-weight: 600;
+      color: #455a64;
+  }
+
+  .info-value {
+      color: #1a1a1a;
+  }
+
+  .detail-card {
+      border-radius: 10px;
+      border: 1px solid #e3e6ea;
+      padding: 18px;
+      margin-bottom: 20px;
+      background: #ffffff;
+  }
+
+  .recommend-box {
+      border-left: 4px solid #1b4f9c;
+      padding-left: 15px;
+      margin-top: 10px;
+  }
+
+  .score-badge {
+      background: #1b4f9c;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.95rem;
+  }
+
+  .vendor-row:hover {
+      background: #f5f7fb;
+  }
+
+  .badge-clean {
+      font-size: 0.8rem;
+      padding: 6px 10px;
+  }
+
+  ul.parts-list li {
+      margin-bottom: 4px;
+      color: #37474f;
+  }
+</style>
+
+<div class="d-flex justify-content-between mb-4">
+  <h3 class="mb-0">Claim #{{ claim.claim_id }}</h3>
+  <a href="/" class="btn btn-outline-secondary">Back to Dashboard</a>
 </div>
 
 <div class="row">
 
-  <!-- LEFT SIDE -->
+  <!-- LEFT COLUMN -->
   <div class="col-lg-6">
 
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5>Claim Summary</h5>
-        <p><strong>Type:</strong> {{ claim.claim_type.replace('_',' ').title() }}</p>
-        <p><strong>City:</strong> {{ claim.location_city }}</p>
-        <p><strong>Loss:</strong> ₹{{ claim.estimated_loss }}</p>
-        <p><strong>Description:</strong> {{ claim.description }}</p>
-      </div>
+    <!-- CLAIM SUMMARY -->
+    <div class="detail-card">
+      <div class="section-title">Claim Summary</div>
+
+      <p><span class="info-label">Type:</span>
+         <span class="info-value">{{ claim.claim_type.replace('_',' ').title() }}</span></p>
+
+      <p><span class="info-label">City:</span>
+         <span class="info-value">{{ claim.location or "—" }}</span></p>
+
+      <p><span class="info-label">Estimated Loss:</span>
+         <span class="info-value">₹{{ claim.estimated_loss or 0 }}</span></p>
+
+      <p><span class="info-label">Description:</span><br>
+         <span class="info-value">{{ claim.description }}</span></p>
     </div>
 
-    {% if claim.optimization %}
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5>Recommended Vendor</h5>
 
-        <div class="d-flex align-items-center">
-          <div class="score-badge me-3">{{ claim.optimization.recommended_vendor.score }}</div>
+    {% if claim.optimization %}
+    <!-- RECOMMENDED VENDOR -->
+    <div class="detail-card">
+      <div class="section-title">Recommended Vendor</div>
+
+      {% set rv = claim.optimization.recommended_vendor %}
+      {% if rv %}
+      <div class="recommend-box">
+
+        <div class="d-flex align-items-center mb-2">
+          <span class="score-badge me-3">{{ rv.score }}</span>
           <div>
-            <strong>{{ claim.optimization.recommended_vendor.name }}</strong><br>
-            <span class="small-muted">₹{{ claim.optimization.recommended_vendor.vendor_estimated_cost }} |
-              {{ claim.optimization.recommended_vendor.vendor_estimated_days }} days</span>
+            <div class="fw-bold">{{ rv.vendor_name }}</div>
+            <div class="small-muted">
+              Cost: ₹{{ rv.estimated_cost }} |
+              Time: {{ rv.estimated_days }} days
+            </div>
           </div>
         </div>
 
-        <button class="btn btn-outline-secondary mt-3" onclick="recompute()">Recompute</button>
       </div>
+      {% else %}
+      <p class="small-muted">No vendor could be automatically recommended.</p>
+      {% endif %}
+
+      <button class="btn btn-outline-secondary mt-3" onclick="recompute()">Recompute</button>
+
     </div>
 
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5>Cash Settlement Analysis</h5>
 
-        <p><strong>Allowed Cash:</strong> ₹{{ claim.optimization.cash_payout_allowed }}</p>
+    <!-- CASH SETTLEMENT -->
+    <div class="detail-card">
+      <div class="section-title">Cash Settlement Analysis</div>
 
-        <p><strong>Requested:</strong>
+      <p><span class="info-label">Allowed Cash Payout:</span>
+         <span class="info-value">₹{{ claim.optimization.cash_payout_allowed }}</span></p>
+
+      <p><span class="info-label">Requested Cash:</span>
+         <span class="info-value">
           {% if claim.optimization.requested_cash_amount %}
             ₹{{ claim.optimization.requested_cash_amount }}
           {% else %}
-            <em>Not requested</em>
+            Not requested
           {% endif %}
-        </p>
+         </span>
+      </p>
 
-        <p><strong>Insurer Payable:</strong> ₹{{ claim.optimization.insurer_cash_pay }}</p>
+      <p><span class="info-label">Insurer Pays:</span>
+         <span class="info-value">₹{{ claim.optimization.insurer_cash_pay }}</span></p>
 
-        {% if claim.optimization.cash_risk_flag %}
-          <span class="badge bg-danger">{{ claim.optimization.cash_risk_flag }}</span>
+      {% if claim.optimization.cash_risk_flag %}
+        <span class="badge bg-danger badge-clean">{{ claim.optimization.cash_risk_flag }}</span>
+      {% endif %}
+
+      <div class="mt-3">
+        <span class="info-label">Final Recommendation:</span>
+        {% if claim.optimization.final_recommendation == "Vendor Repair Path" %}
+          <span class="badge bg-success badge-clean">Vendor Repair Path</span>
+        {% else %}
+          <span class="badge bg-primary badge-clean">Cash Settlement</span>
         {% endif %}
-
-        <h6 class="mt-3">
-          Final Recommendation:
-          {% if claim.optimization.final_recommendation == "Vendor Repair Path" %}
-            <span class="badge bg-success">Vendor Repair</span>
-          {% else %}
-            <span class="badge bg-primary">Cash Settlement</span>
-          {% endif %}
-        </h6>
-
       </div>
+
     </div>
     {% endif %}
   </div>
 
-  <!-- RIGHT SIDE -->
+
+  <!-- RIGHT COLUMN -->
   <div class="col-lg-6">
 
     {% if claim.optimization %}
-    <div class="card shadow-sm mb-3">
-      <div class="card-body">
-        <h5>Parts Needed</h5>
-        {% if claim.optimization.parts_needed %}
-          <ul>
-            {% for p in claim.optimization.parts_needed %}
-              <li>{{ p }}</li>
-            {% endfor %}
-          </ul>
-        {% else %}
-          <p class="small-muted">No parts detected.</p>
-        {% endif %}
-      </div>
+
+    <!-- PARTS NEEDED -->
+    <div class="detail-card">
+      <div class="section-title">Parts Detected</div>
+
+      {% if claim.optimization.parts_needed %}
+        <ul class="parts-list">
+          {% for p in claim.optimization.parts_needed %}
+            <li>{{ p.replace('_',' ').title() }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="small-muted">No parts detected for this claim.</p>
+      {% endif %}
     </div>
 
-    <div class="card shadow-sm">
-      <div class="card-body">
-        <h5>Vendor Ranking</h5>
 
-        <div class="table-responsive">
-          <table class="table table-sm">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Cost</th>
-                <th>Days</th>
-                <th>Rating</th>
-                <th>Parts</th>
-                <th>Score</th>
-                <th>Flags</th>
-              </tr>
-            </thead>
+    <!-- VENDOR RANKING TABLE -->
+    <div class="detail-card">
+      <div class="section-title">Vendor Ranking</div>
 
-            <tbody>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead class="small-muted">
+            <tr>
+              <th>Name</th>
+              <th>Cost</th>
+              <th>Days</th>
+              <th>Rating</th>
+              <th>Parts %</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+
+          <tbody>
             {% for v in claim.optimization.vendors_evaluated %}
-              <tr>
-                <td>{{ v.name }}</td>
-                <td>₹{{ v.vendor_estimated_cost }}</td>
-                <td>{{ v.vendor_estimated_days }}</td>
-                <td>{{ v.rating }}</td>
-                <td>{{ v.parts_availability }}</td>
-                <td>{{ v.score }}</td>
-                <td>
-                  {% if v.delay_risk %}<span class="badge bg-warning text-dark">Delay</span>{% endif %}
-                  {% if v.cost_risk %}<span class="badge bg-danger">High Cost</span>{% endif %}
-                </td>
-              </tr>
+            <tr class="vendor-row">
+              <td>{{ v.vendor_name }}</td>
+              <td>₹{{ v.estimated_cost }}</td>
+              <td>{{ v.estimated_days }}</td>
+              <td>{{ v.rating }}</td>
+              <td>{{ (v.parts_availability * 100) | round(0) }}%</td>
+              <td><strong>{{ v.score }}</strong></td>
+            </tr>
             {% endfor %}
-            </tbody>
+          </tbody>
 
-          </table>
-        </div>
-
+        </table>
       </div>
     </div>
+
     {% endif %}
 
   </div>
-
 </div>
 
 <script>
 function recompute(){
-  fetch("/api/recompute/{{claim.claim_id}}", {method:"POST"})
+  fetch("/api/recompute/{{ claim.claim_id }}", {method:"POST"})
     .then(r => r.json())
-    .then(j => { if(j.status === "ok") location.reload(); })
+    .then(j => { if(j.success) location.reload(); })
     .catch(e => alert("Recompute failed."));
 }
 </script>
