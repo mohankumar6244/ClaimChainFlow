@@ -1,1 +1,59 @@
-[]
+[
+  {
+    "claim_id": 1,
+    "claim_type": "plumbing",
+    "description": "Burst pipe in basement causing water damage, need drying service and pipe replacement",
+    "location": "Northeast",
+    "urgency": "high",
+    "status": "pending",
+    "created_at": "2025-11-21 12:39:12",
+    "recommended_vendor": {
+      "vendor_id": "V005",
+      "vendor_name": "QuickFix Plumbing",
+      "estimated_cost": 1310.0,
+      "estimated_days": 3,
+      "rating": 4.0,
+      "parts_availability": 0.5,
+      "location": "Northeast",
+      "specialty": [
+        "plumbing"
+      ],
+      "score": 0.91
+    },
+    "all_vendors": [
+      {
+        "vendor_id": "V005",
+        "vendor_name": "QuickFix Plumbing",
+        "estimated_cost": 1310.0,
+        "estimated_days": 3,
+        "rating": 4.0,
+        "parts_availability": 0.5,
+        "location": "Northeast",
+        "specialty": [
+          "plumbing"
+        ],
+        "score": 0.91
+      },
+      {
+        "vendor_id": "V001",
+        "vendor_name": "AquaFix Pro",
+        "estimated_cost": 1530.0,
+        "estimated_days": 5,
+        "rating": 4.5,
+        "parts_availability": 1.0,
+        "location": "Northeast",
+        "specialty": [
+          "plumbing",
+          "water_damage"
+        ],
+        "score": 0.28
+      }
+    ],
+    "parts_needed": [
+      "pipe",
+      "drying_service"
+    ],
+    "delay_risk": false,
+    "cost_risk": false
+  }
+]
