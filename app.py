@@ -85,7 +85,27 @@ def normalize_scores(values):
     
     return [(val - min_val) / (max_val - min_val) for val in values]
 
-def optimize_vendor_selection(claim_type, description, location, urgency):
+def calculate_cash_settlement(estimated_loss, requested_cash_amount):
+    settlement_factor = 0.80
+    cash_payout_allowed = estimated_loss * settlement_factor
+    cash_risk_flag = None
+    insurer_cash_pay = cash_payout_allowed
+    
+    if requested_cash_amount is not None and requested_cash_amount > 0:
+        if requested_cash_amount > cash_payout_allowed:
+            insurer_cash_pay = cash_payout_allowed
+            cash_risk_flag = "Inflated Cash Claim Detected"
+        else:
+            insurer_cash_pay = requested_cash_amount
+    
+    return {
+        'cash_payout_allowed': round(cash_payout_allowed, 2),
+        'insurer_cash_pay': round(insurer_cash_pay, 2),
+        'cash_risk_flag': cash_risk_flag,
+        'requested_cash_amount': requested_cash_amount
+    }
+
+def optimize_vendor_selection(claim_type, description, location, urgency, estimated_loss=None, requested_cash_amount=None):
     vendors = load_json('vendors.json')
     parts_catalog = load_json('partscatalog.json')
     weights = load_json('weights.json')
@@ -147,17 +167,47 @@ def optimize_vendor_selection(claim_type, description, location, urgency):
     vendor_scores.sort(key=lambda x: x['score'], reverse=True)
     
     recommended_vendor = vendor_scores[0] if vendor_scores else None
+    cheapest_vendor = min(vendor_scores, key=lambda x: x['estimated_cost']) if vendor_scores else None
+    fastest_vendor = min(vendor_scores, key=lambda x: x['estimated_days']) if vendor_scores else None
     
     delay_risk = recommended_vendor['estimated_days'] > 7 if recommended_vendor else False
     cost_risk = recommended_vendor['estimated_cost'] > 2500 if recommended_vendor else False
     
-    return {
-        'recommended_vendor': recommended_vendor,
+    repair_cost = recommended_vendor['estimated_cost'] if recommended_vendor else 0
+    predicted_repair_days = recommended_vendor['estimated_days'] if recommended_vendor else 0
+    
+    if estimated_loss is None:
+        estimated_loss = repair_cost * 1.2
+    
+    cash_settlement = calculate_cash_settlement(estimated_loss, requested_cash_amount)
+    cash_cost = cash_settlement['insurer_cash_pay']
+    
+    if repair_cost < cash_cost:
+        final_recommendation = "Vendor Repair Path"
+    else:
+        final_recommendation = "Cash Settlement Recommended"
+    
+    optimization = {
+        'vendors_evaluated': vendor_scores,
         'all_vendors': vendor_scores,
+        'recommended_vendor': recommended_vendor,
+        'cheapest_vendor': cheapest_vendor,
+        'fastest_vendor': fastest_vendor,
+        'predicted_payout': repair_cost,
+        'predicted_repair_days': predicted_repair_days,
         'parts_needed': parts_needed,
+        'requested_cash_amount': cash_settlement['requested_cash_amount'],
+        'cash_payout_allowed': cash_settlement['cash_payout_allowed'],
+        'insurer_cash_pay': cash_settlement['insurer_cash_pay'],
+        'cash_risk_flag': cash_settlement['cash_risk_flag'],
+        'final_recommendation': final_recommendation,
+        'repair_cost': repair_cost,
+        'cash_cost': cash_cost,
         'delay_risk': delay_risk,
         'cost_risk': cost_risk
     }
+    
+    return optimization
 
 @app.route('/')
 def dashboard():
@@ -172,7 +222,16 @@ def new_claim():
         location = request.form.get('location')
         urgency = request.form.get('urgency')
         
-        optimization_result = optimize_vendor_selection(claim_type, description, location, urgency)
+        estimated_loss_str = request.form.get('estimated_loss')
+        estimated_loss = float(estimated_loss_str) if estimated_loss_str else None
+        
+        requested_cash_str = request.form.get('requested_cash_amount')
+        requested_cash_amount = float(requested_cash_str) if requested_cash_str else None
+        
+        optimization = optimize_vendor_selection(
+            claim_type, description, location, urgency, 
+            estimated_loss, requested_cash_amount
+        )
         
         claims = load_json('claims_db.json')
         claim_id = len(claims) + 1
@@ -183,13 +242,10 @@ def new_claim():
             'description': description,
             'location': location,
             'urgency': urgency,
+            'estimated_loss': estimated_loss,
             'status': 'pending',
             'created_at': datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            'recommended_vendor': optimization_result['recommended_vendor'],
-            'all_vendors': optimization_result['all_vendors'],
-            'parts_needed': optimization_result['parts_needed'],
-            'delay_risk': optimization_result['delay_risk'],
-            'cost_risk': optimization_result['cost_risk']
+            'optimization': optimization
         }
         
         claims.append(new_claim)
@@ -213,6 +269,34 @@ def claim_details(claim_id):
 def vendors():
     vendors_data = load_json('vendors.json')
     return render_template('vendors.html', vendors=vendors_data)
+
+@app.route('/api/recompute/<int:claim_id>', methods=['POST'])
+def recompute_claim(claim_id):
+    claims = load_json('claims_db.json')
+    claim = next((c for c in claims if c['claim_id'] == claim_id), None)
+    
+    if not claim:
+        return jsonify({'error': 'Claim not found'}), 404
+    
+    optimization = optimize_vendor_selection(
+        claim['claim_type'],
+        claim['description'],
+        claim['location'],
+        claim['urgency'],
+        claim.get('estimated_loss'),
+        claim.get('optimization', {}).get('requested_cash_amount')
+    )
+    
+    claim['optimization'] = optimization
+    claim['recommended_vendor'] = optimization.get('recommended_vendor')
+    claim['all_vendors'] = optimization.get('all_vendors')
+    claim['parts_needed'] = optimization.get('parts_needed')
+    claim['delay_risk'] = optimization.get('delay_risk')
+    claim['cost_risk'] = optimization.get('cost_risk')
+    
+    save_json('claims_db.json', claims)
+    
+    return jsonify({'success': True, 'message': 'Claim recomputed successfully'})
 
 @app.route('/admin', methods=['GET', 'POST'])
 def admin():

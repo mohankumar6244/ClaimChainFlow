@@ -34,10 +34,11 @@
                             <th>Type</th>
                             <th>Location</th>
                             <th>Urgency</th>
-                            <th>Recommended Vendor</th>
-                            <th>Est. Cost</th>
-                            <th>Est. Days</th>
-                            <th>Risks</th>
+                            <th>Decision</th>
+                            <th>Vendor/Cash</th>
+                            <th>Amount</th>
+                            <th>Days</th>
+                            <th>Risk Flags</th>
                             <th>Status</th>
                             <th>Created</th>
                             <th>Actions</th>
@@ -45,6 +46,9 @@
                     </thead>
                     <tbody>
                         {% for claim in claims|reverse %}
+                        {% set opt = claim.optimization or claim %}
+                        {% set rec_vendor = opt.recommended_vendor or claim.recommended_vendor %}
+                        {% set final_rec = opt.final_recommendation or "Vendor Repair Path" %}
                         <tr>
                             <td><strong>#{{ claim.claim_id }}</strong></td>
                             <td><span class="badge bg-secondary">{{ claim.claim_type }}</span></td>
@@ -59,39 +63,53 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if claim.recommended_vendor %}
-                                {{ claim.recommended_vendor.vendor_name }}
+                                {% if final_rec == "Vendor Repair Path" %}
+                                <span class="badge bg-success">Repair Path</span>
+                                {% else %}
+                                <span class="badge bg-info">Cash Settlement</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if final_rec == "Vendor Repair Path" and rec_vendor %}
+                                {{ rec_vendor.vendor_name }}
+                                {% elif final_rec == "Cash Settlement Recommended" %}
+                                Cash Payout
                                 {% else %}
                                 N/A
                                 {% endif %}
                             </td>
                             <td>
-                                {% if claim.recommended_vendor %}
-                                ${{ "%.2f"|format(claim.recommended_vendor.estimated_cost) }}
+                                {% if final_rec == "Vendor Repair Path" and rec_vendor %}
+                                ${{ "%.2f"|format(rec_vendor.estimated_cost) }}
+                                {% elif final_rec == "Cash Settlement Recommended" and opt.insurer_cash_pay %}
+                                ${{ "%.2f"|format(opt.insurer_cash_pay) }}
                                 {% else %}
                                 N/A
                                 {% endif %}
                             </td>
                             <td>
-                                {% if claim.recommended_vendor %}
-                                {{ claim.recommended_vendor.estimated_days }} days
+                                {% if final_rec == "Vendor Repair Path" and rec_vendor %}
+                                {{ rec_vendor.estimated_days }} days
                                 {% else %}
-                                N/A
+                                -
                                 {% endif %}
                             </td>
                             <td>
-                                {% if claim.cost_risk %}
-                                <span class="badge bg-danger badge-risk">Cost</span>
+                                {% if opt.cost_risk or claim.cost_risk %}
+                                <span class="badge bg-danger badge-risk mb-1">Cost</span><br>
                                 {% endif %}
-                                {% if claim.delay_risk %}
-                                <span class="badge bg-warning text-dark badge-risk">Delay</span>
+                                {% if opt.delay_risk or claim.delay_risk %}
+                                <span class="badge bg-warning text-dark badge-risk mb-1">Delay</span><br>
                                 {% endif %}
-                                {% if not claim.cost_risk and not claim.delay_risk %}
-                                <span class="text-muted">None</span>
+                                {% if opt.cash_risk_flag %}
+                                <span class="badge bg-danger badge-risk mb-1">Cash</span><br>
+                                {% endif %}
+                                {% if not (opt.cost_risk or claim.cost_risk or opt.delay_risk or claim.delay_risk or opt.cash_risk_flag) %}
+                                <span class="text-success small">None</span>
                                 {% endif %}
                             </td>
                             <td><span class="badge bg-info">{{ claim.status }}</span></td>
-                            <td>{{ claim.created_at }}</td>
+                            <td><small>{{ claim.created_at }}</small></td>
                             <td>
                                 <a href="{{ url_for('claim_details', claim_id=claim.claim_id) }}" class="btn btn-sm btn-outline-primary">
                                     <i class="bi bi-eye"></i> View
@@ -113,9 +131,16 @@
             <div class="card-body">
                 <h5 class="card-title"><i class="bi bi-info-circle"></i> About the Optimizer</h5>
                 <p class="card-text">
-                    This system analyzes claims and recommends the best vendor based on cost, time, vendor ratings, 
-                    and parts availability. The optimization algorithm considers multiple factors to ensure the 
-                    most efficient supply-chain flow for claim resolution.
+                    This system provides comprehensive claim resolution optimization with dual-path analysis:
+                </p>
+                <ul>
+                    <li><strong>Vendor Repair Path:</strong> Analyzes vendors based on cost, time, ratings, and parts availability</li>
+                    <li><strong>Cash Settlement Path:</strong> Calculates allowed cash payouts (80% of estimated loss) and detects inflated claims</li>
+                    <li><strong>Comparative Decision Engine:</strong> Automatically recommends the most cost-effective path (repair vs. cash)</li>
+                </ul>
+                <p class="mb-0">
+                    The system flags high-risk claims (cost > $2,500, delay > 7 days, or inflated cash requests) to help 
+                    insurers make data-driven decisions and minimize payouts while maintaining customer satisfaction.
                 </p>
             </div>
         </div>

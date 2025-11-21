@@ -57,6 +57,36 @@
                         </select>
                     </div>
 
+                    <hr class="my-4">
+                    <h5 class="mb-3"><i class="bi bi-cash-stack"></i> Cash Settlement Option</h5>
+
+                    <div class="mb-3">
+                        <label for="estimated_loss" class="form-label">Estimated Loss Amount</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" min="0" class="form-control" 
+                                   id="estimated_loss" name="estimated_loss" 
+                                   placeholder="Auto-calculated if left blank">
+                        </div>
+                        <div class="form-text">
+                            Leave blank to auto-calculate based on repair estimates (typically 120% of repair cost).
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="requested_cash_amount" class="form-label">Requested Cash Settlement Amount <span class="text-muted">(Optional)</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input type="number" step="0.01" min="0" class="form-control" 
+                                   id="requested_cash_amount" name="requested_cash_amount" 
+                                   placeholder="Enter desired cash payout">
+                        </div>
+                        <div class="form-text">
+                            If provided, system will compare against allowed settlement (80% of estimated loss). 
+                            Leave blank to receive maximum allowed payout.
+                        </div>
+                    </div>
+
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary btn-lg">
                             <i class="bi bi-lightning-charge"></i> Optimize & Submit Claim

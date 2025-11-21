@@ -1,0 +1,178 @@
+I want to upgrade my existing Flask web application “Claims Supply-Chain Flow Optimizer” to include full Cash Settlement logic in addition to Vendor Repair logic.
+
+Make all the following changes:
+
+==================================================
+1. MODIFY NEW CLAIM FORM (/new-claim)
+==================================================
+Add a new optional field:
+
+- requested_cash_amount (number input)
+  Label: "Requested Cash Settlement Amount (optional)"
+
+Save this value inside the claim object in claims_db.json.
+
+==================================================
+2. ADD CASH SETTLEMENT LOGIC
+==================================================
+
+For every claim, compute:
+
+estimated_loss = claim.estimated_loss
+requested_cash = claim.requested_cash_amount (may be null)
+
+settlement_factor = 0.80  (store in a new JSON config or define in code)
+cash_payout_allowed = estimated_loss * settlement_factor
+
+Rules:
+
+A) If requested_cash is provided:
+      IF requested_cash > cash_payout_allowed:
+             insurer_cash_pay = cash_payout_allowed
+             cash_risk_flag = "Inflated Cash Claim Detected"
+      ELSE:
+             insurer_cash_pay = requested_cash
+             cash_risk_flag = null
+
+B) If requested_cash is not provided:
+      insurer_cash_pay = cash_payout_allowed
+      cash_risk_flag = null
+
+Save these values into claim.optimization:
+
+- optimization.cash_payout_allowed
+- optimization.requested_cash_amount
+- optimization.insurer_cash_pay
+- optimization.cash_risk_flag
+
+==================================================
+3. COMPARATIVE DECISION ENGINE
+==================================================
+
+Compare:
+
+repair_cost = recommended vendor's vendor_estimated_cost
+cash_cost   = insurer_cash_pay
+
+Decision:
+
+IF repair_cost < cash_cost:
+      final_recommendation = "Vendor Repair Path"
+ELSE:
+      final_recommendation = "Cash Settlement Recommended"
+
+Also store:
+
+optimization.final_recommendation
+optimization.repair_cost
+optimization.cash_cost
+
+==================================================
+4. MODIFY CLAIM DETAIL PAGE (/claim/<id>)
+==================================================
+
+Add a new card “Cash Settlement Analysis” showing:
+
+- Estimated Loss
+- Requested Cash Amount (if given)
+- Allowed Cash Settlement (cash_payout_allowed)
+- Insurer Payable Cash (cash_cost)
+- Cash Risk Flag (if any)
+- Final Recommendation (Repair or Cash)
+
+Display side-by-side with the existing vendor optimization card.
+
+==================================================
+5. MODIFY VENDOR OPTIMIZATION CARD
+==================================================
+
+Add:
+
+- Repair Cost: vendor_estimated_cost
+- “Repair vs Cash Decision”
+- If final_recommendation == “Vendor Repair Path”, highlight in green.
+
+==================================================
+6. MODIFY DASHBOARD (/)
+==================================================
+
+In the claims table, add two new columns:
+
+- Decision (Repair / Cash)
+- Risk Flags (delay_risk, cost_risk, cash_risk_flag)
+
+Example values:
+- “Repair Path”
+- “Cash Settlement”
+- “Inflated Cash Claim Detected”
+
+==================================================
+7. UPDATE JSON STRUCTURES
+==================================================
+
+In claims_db.json, each claim should save:
+
+claim.optimization = {
+    vendors_evaluated: [...],
+    recommended_vendor: {...},
+    predicted_payout: ...,
+    predicted_repair_days: ...,
+    parts_needed: [...],
+    cheapest_vendor: {...},
+    fastest_vendor: {...},
+    // NEW FIELDS:
+    requested_cash_amount,
+    cash_payout_allowed,
+    insurer_cash_pay,
+    cash_risk_flag,
+    final_recommendation,
+    repair_cost,
+    cash_cost
+}
+
+==================================================
+8. UPDATE RECOMPUTE ENDPOINT (/api/recompute/<id>)
+==================================================
+
+When recomputing:
+- redo vendor optimization
+- redo cash settlement logic
+- redo comparative decision
+- overwrite claim.optimization
+
+==================================================
+9. ENSURE ALL HTML TEMPLATES UPDATE
+==================================================
+
+Add Bootstrap cards:
+- Cash Settlement Analysis
+- Repair vs Cash Final Recommendation
+
+Make everything visually organized and clean.
+
+==================================================
+10. KEEP EXISTING FUNCTIONALITY WORKING
+==================================================
+
+Do not remove:
+- vendors.json logic
+- partscatalog.json
+- scoring formula
+- delay_risk / cost_risk flags
+- Admin weight adjustment
+- Recompute button
+
+==================================================
+
+Now: Apply all changes to the entire codebase.
+Regenerate or patch:
+- app.py
+- templates/layout.html
+- templates/index.html
+- templates/new_claim.html
+- templates/claim_detail.html
+- templates/vendors.html
+- templates/admin.html
+- claims_db.json structure (example only, don’t overwrite real data)
+
+Explain each modification after generating files.
